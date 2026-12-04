@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big Fram | Peternakan & Penjualan</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #174c35;
+      --green2: #246b49;
+      --gold: #e8b85b;
+      --cream: #f7f8f2;
+      --dark: #202820;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--green);
+      color: white;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .logo span {
+      color: var(--gold);
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .hero {
+      min-height: 430px;
+      padding: 75px 7%;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(90deg, rgba(12,48,31,.95), rgba(12,48,31,.62)),
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80')
+        center/cover;
+      color: white;
+    }
+
+    .hero-content {
+      max-width: 650px;
+    }
+
+    .hero small {
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1.2;
+      margin: 15px 0;
+    }
+
+    .hero p {
+      max-width: 550px;
+      color: #e5eee6;
+      font-size: 14px;
+    }
+
+    .button {
+      display: inline-block;
+      background: var(--gold);
+      color: #263326;
+      padding: 12px 23px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      margin-top: 25px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .button:hover {
+      opacity: .88;
+    }
+
+    section {
+      padding: 65px 7%;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .section-title small {
+      color: var(--green2);
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .section-title h2 {
+      color: var(--green);
+      font-size: 29px;
+      margin-top: 7px;
+    }
+
+    .section-title p {
+      color: #737b73;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      align-items: center;
+    }
+
+    .about-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px #0000000b;
+    }
+
+    .about-box h2 {
+      color: var(--green);
+      margin-bottom: 15px;
+    }
+
+    .about-box p {
+      font-size: 14px;
+      color: #687168;
+    }
+
+    .about-image {
+      min-height: 270px;
+      border-radius: 15px;
+      background:
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80')
+        center/cover;
+    }
+
+    #produk {
+      background: #eef2eb;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 13px;
+      padding: 25px;
+      box-shadow: 0 5px 20px #0000000b;
+      border-bottom: 4px solid var(--green2);
+    }
+
+    .product-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .product-card h3 {
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    .product-card p {
+      color: #687168;
+      font-size: 13px;
+      margin: 5px 0;
+    }
+
+    .price {
+      color: var(--green2) !important;
+      font-size: 19px !important;
+      font-weight: 800;
+      margin-top: 15px !important;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      grid-column: 1 / -1;
+      padding: 30px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .contact-box {
+      background: white;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px #0000000b;
+    }
+
+    .contact-box h3 {
+      color: var(--green);
+      margin-bottom: 17px;
+    }
+
+    .contact-box p {
+      font-size: 13px;
+      margin: 10px 0;
+      color: #657065;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 13px;
+      border: 1px solid #dce3dc;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid #9ab9a5;
+      border-color: var(--green2);
+    }
+
+    #status {
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    footer {
+      background: #103624;
+      color: white;
+      padding: 28px 7%;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    @media(max-width: 700px) {
+      header {
+        padding: 16px 5%;
+      }
+
+      nav {
+        gap: 13px;
+      }
+
+      .hero {
+        padding: 65px 6%;
+      }
+
+      section {
+        padding: 50px 6%;
+      }
+
+      .about, .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-title h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BIG <span>FRAM</span></div>
+
+  <nav>
+    <a href="#home">Beranda</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#produk">Produk</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="hero" id="home">
+    <div class="hero-content">
+      <small>SELAMAT DATANG DI BIG FRAM</small>
+
+      <h1>Peternakan dan Penjualan Ternak</h1>
+
+      <p>
+        Big Fram menyediakan informasi produk ternak,
+        berat, harga, dan layanan komunikasi untuk
+        memudahkan pelanggan mendapatkan informasi.
+      </p>
+
+      <a href="#produk" class="button">Lihat Produk</a>
+    </div>
+  </div>
+
+  <section id="tentang">
+    <div class="about">
+      <div class="about-box">
+        <h2>Tentang Big Fram</h2>
+
+        <p>
+          Big Fram merupakan usaha peternakan yang
+          berfokus pada pengelolaan dan penjualan ternak.
+          Melalui website ini, pelanggan dapat melihat
+          informasi produk dan menghubungi kami secara
+          langsung.
+        </p>
+
+        <br>
+
+        <p>
+          Kami berupaya memberikan informasi produk
+          secara jelas, mulai dari nama, berat, hingga
+          harga yang tersedia.
+        </p>
+      </div>
+
+      <div class="about-image"></div>
+    </div>
+  </section>
+
+  <section id="produk">
+    <div class="section-title">
+      <small>KATALOG KAMI</small>
+      <h2>Produk Big Fram</h2>
+      <p>Informasi produk yang tersedia saat ini.</p>
+    </div>
+
+    <div class="product-grid" id="productList">
+      <div class="empty">Memuat data produk...</div>
+    </div>
+  </section>
+
+  <section id="kontak">
+    <div class="section-title">
+      <small>HUBUNGI KAMI</small>
+      <h2>Kontak & Pertanyaan</h2>
+      <p>Silakan hubungi kami atau kirim pertanyaan.</p>
+    </div>
+
+    <div class="contact-grid">
+
+      <div class="contact-box">
+        <h3>Informasi Big Fram</h3>
+
+        <p><strong>Nama usaha:</strong> Big Fram</p>
+
+        <p>
+          <strong>Alamat:</strong><br>
+          Desa Wia-wia, Kecamatan Polipolia, Blok F
+        </p>
+
+        <p>
+          <strong>WhatsApp:</strong><br>
+          0853 852 309 25
+        </p>
+
+        <a
+          class="button"
+          href="https://wa.me/6285385230925"
+          target="_blank"
+          rel="noopener"
+        >
+          Hubungi WhatsApp
+        </a>
+      </div>
+
+      <div class="contact-box">
+        <h3>Kirim Pertanyaan</h3>
+
+        <form id="commentForm">
+          <input
+            type="text"
+            id="nama"
+            placeholder="Nama kamu"
+            maxlength="100"
+            required
+          >
+
+          <textarea
+            id="pesan"
+            placeholder="Tuliskan pertanyaan atau komentar..."
+            maxlength="2000"
+            required
+          ></textarea>
+
+          <button class="button" type="submit">
+            Kirim Pesan
+          </button>
+
+          <p id="status"></p>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 <span>BIG FRAM</span>. Semua Hak Dilindungi.</p>
+  <p>Website resmi Big Fram.</p>
+</footer>
+
+<script>
+  // MASUKKAN PROJECT URL DAN PUBLISHABLE KEY SUPABASE DI SINI
+
+  const SUPABASE_URL = "sb_publishable_Kx4MtthvDjAZn3pSJl0fCw_VkVh3j4a";
+  const SUPABASE_KEY = "https://sxsvpifhzdhudtfkxoqc.supabase.co/rest/v1/
+";
+
+  let db = null;
+
+  if (
+    SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_KEY.startsWith("sb_publishable_")
+  ) {
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+  }
+
+  // MENAMPILKAN PRODUK DARI TABEL BIG FARM
+
+  async function loadProducts() {
+    const container = document.getElementById("productList");
+
+    if (!db) {
+      container.innerHTML =
+        '<p class="empty">Koneksi Supabase belum diatur.</p>';
+      return;
+    }
+
+    const { data, error } = await db
+      .from("BIG FARM")
+      .select("id, Nama, berat, harga")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(error);
+
+      container.innerHTML =
+        '<p class="empty">Data produk belum dapat ditampilkan. Periksa koneksi dan izin akses database.</p>';
+
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML =
+        '<p class="empty">Belum ada produk yang tersedia.</p>';
+
+      return;
+    }
+
+    container.innerHTML = "";
+
+    data.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+
+      const icon = document.createElement("div");
+      icon.className = "product-icon";
+      icon.textContent = "🐖";
+
+      const name = document.createElement("h3");
+      name.textContent = product.Nama || "Produk Big Fram";
+
+      const weight = document.createElement("p");
+      weight.textContent =
+        "Berat: " + (product.berat ?? "-") + " kg";
+
+      const price = document.createElement("p");
+      price.className = "price";
+
+      const numericPrice = Number(product.harga);
+
+      price.textContent =
+        Number.isFinite(numericPrice)
+          ? "Rp " + numericPrice.toLocaleString("id-ID")
+          : "Harga belum tersedia";
+
+      card.append(icon, name, weight, price);
+      container.appendChild(card);
+    });
+  }
+
+  // MENGIRIM PERTANYAAN PELANGGAN KE TABEL KOMENTAR
+
+  document
+    .getElementById("commentForm")
+    .addEventListener("submit", async function(event) {
+
+      event.preventDefault();
+
+      const status = document.getElementById("status");
+      const nama = document.getElementById("nama").value.trim();
+      const pesan = document.getElementById("pesan").value.trim();
+
+      if (!db) {
+        status.textContent = "Koneksi Supabase belum diatur.";
+        return;
+      }
+
+      if (!nama || !pesan) {
+        status.textContent = "Nama dan pesan wajib diisi.";
+        return;
+      }
+
+      status.textContent = "Mengirim pesan...";
+
+      const { error } = await db
+        .from("komentar")
+        .insert([{ nama, pesan }]);
+
+      if (error) {
+        console.error(error);
+
+        status.textContent =
+          "Pesan belum berhasil dikirim. Silakan coba lagi.";
+
+        return;
+      }
+
+      status.textContent = "Pesan berhasil dikirim. Terima kasih!";
+
+      document.getElementById("commentForm").reset();
+    });
+
+  loadProducts();
+</script>
+
+</body>
+</html>
